@@ -4,7 +4,7 @@
 
 A Java-based Hospital Patient Management System developed for the Data Structures and Algorithms term project using the Princeton algs4 library.
 
-The system manages patient registration, prioritizes patients according to medical urgency, analyzes waiting times, and compares the performance of FIFO Queue and Priority Queue algorithms.
+The system manages patient registration, prioritizes patients according to medical urgency, analyzes waiting times, and compares FIFO Queue and Priority Queue algorithms through simulation and execution time measurements.
 
 ## 2. Project Objectives
 
@@ -15,6 +15,7 @@ The system manages patient registration, prioritizes patients according to medic
 - Analyze time and space complexity.
 - Evaluate execution time using different dataset sizes.
 - Apply object-oriented programming principles.
+- Analyze the trade-off between computational efficiency and medical priority.
 
 ## 3. Features
 
@@ -25,12 +26,16 @@ The system manages patient registration, prioritizes patients according to medic
 - Patient sorting using Insertion Sort
 - Longest waiting time analysis
 - Automatic generation of 100 patients
-- FIFO and Priority Queue comparison
+- FIFO and Priority Queue simulation
+- Waiting time analysis for each urgency level
 - Execution time performance analysis
+- Performance testing with 100, 1,000 and 10,000 patients
+- Average execution time calculation over 10 repetitions
 - End-of-shift reporting
 - Duplicate patient ID validation
 - Invalid urgency level validation
 - Empty waiting list handling
+- Invalid menu input handling
 
 ## 4. System Design and Architecture
 
@@ -44,7 +49,7 @@ The system is developed using Java and object-oriented programming principles. T
 | PatientComparator.java | Urgency and arrival time comparison |
 | PatientGenerator.java | Synthetic patient data generation |
 | PatientSorter.java | Insertion Sort implementation |
-| Simulation.java | Queue simulation and performance comparison |
+| Simulation.java | Waiting time simulation and execution time measurement |
 
 ### UML Class Diagram
 
@@ -108,7 +113,8 @@ classDiagram
 
     class Simulation {
         +compareAlgorithms()
-        +runSimulation()
+        -runSimulation()
+        +measurePerformance()
     }
 ```
 
@@ -122,6 +128,7 @@ classDiagram
 | Separate Chaining Hash Table | Search patients by ID |
 | Insertion Sort | Sort patients by urgency and arrival time |
 | Comparator | Compare patient priorities |
+| Arrays.sort | Sort simulation patients by arrival time |
 
 ### 5.1 Time Complexity Analysis
 
@@ -135,6 +142,10 @@ classDiagram
 | Hash Table average search | O(1) |
 | Insertion Sort best case | O(N) |
 | Insertion Sort worst case | O(N²) |
+| FIFO processing of N patients | O(N) |
+| Priority Queue processing of N patients | O(N log N) |
+
+The total processing complexities describe the insertion and removal of N patients, excluding dataset generation and preliminary sorting.
 
 ### 5.2 Space Complexity Analysis
 
@@ -145,6 +156,8 @@ classDiagram
 | Max Priority Queue | O(N) |
 | Hash Table | O(N) |
 | Insertion Sort | O(1) auxiliary space |
+| Simulation statistics arrays | O(1) |
+| Performance measurement | O(N) |
 
 The overall space complexity of the system is O(N), where N represents the number of patients.
 
@@ -183,6 +196,19 @@ The Princeton algs4 library is included in the repository.
 | 10 | Generate Report |
 | 0 | Exit |
 
+### Option 8: Algorithm Comparison
+
+Selecting option 8 automatically executes both simulation methods:
+
+```java
+Simulation.compareAlgorithms();
+Simulation.measurePerformance();
+```
+
+The first method compares patient waiting times using FIFO Queue and Priority Queue.
+
+The second method measures the execution time of both data structures using three different dataset sizes.
+
 ## 9. Dataset
 
 The PatientGenerator class generates synthetic patient data for simulation and testing.
@@ -200,7 +226,9 @@ Urgency level 1 represents the highest priority, while urgency level 5 represent
 
 A fixed random seed of 42 ensures reproducible patient generation.
 
-The simulation uses a patient arrival interval of 2 minutes and a treatment duration of 5 minutes.
+The waiting time simulation uses a patient arrival interval of 2 minutes and a treatment duration of 5 minutes.
+
+Before the waiting time simulation, patients are sorted according to their arrival times.
 
 The waiting time comparison uses 100 patients. Execution time performance is evaluated using 100, 1,000 and 10,000 patients.
 
@@ -213,10 +241,12 @@ The system handles the following situations:
 - Patient not found
 - Empty waiting lists
 - Empty reports
+- Non-integer menu input
+- Invalid menu choices
 
 ## 11. Testing and Results
 
-The following 15 test scenarios were performed and documented using a total of 16 screenshots:
+The following 16 test scenarios were performed and documented using a total of 16 screenshots:
 
 1. Patient registration
 2. Patient priority
@@ -233,10 +263,11 @@ The following 15 test scenarios were performed and documented using a total of 1
 13. Empty waiting list
 14. Empty report
 15. End-of-shift report
+16. Execution time performance measurement
 
 ### Test Documentation
 
-The final test archive contains 16 screenshots documenting application functionality, input validation, simulation results and performance analysis.
+The final test archive contains 16 screenshots documenting application functionality, input validation, simulation results and execution time performance.
 
 Download the complete test documentation:
 
@@ -244,7 +275,7 @@ Download the complete test documentation:
 
 ## 12. Performance Analysis and Comparison
 
-### 12.1 Performance Metrics
+### 12.1 Waiting Time Performance Metrics
 
 The FIFO Queue and Priority Queue algorithms were compared using the same dataset of 100 patients.
 
@@ -254,8 +285,10 @@ The FIFO Queue and Priority Queue algorithms were compared using the same datase
 | Average waiting time | 148.50 min | 148.50 min |
 | Maximum waiting time | 297 min | 399 min |
 | Urgency level 1 average waiting time | 126.95 min | 2.86 min |
-| Insertion complexity | O(1) | O(log N) |
-| Removal complexity | O(1) | O(log N) |
+| Insertion complexity | O(1) | O(log N) amortized |
+| Removal complexity | O(1) | O(log N) amortized |
+
+The simulation also reports patient count, average waiting time and maximum waiting time for each urgency level from 1 to 5.
 
 ### 12.2 Result Analysis
 
@@ -265,9 +298,31 @@ Although the overall average waiting time remained unchanged, the Priority Queue
 
 However, the maximum waiting time increased from 297 to 399 minutes, demonstrating the trade-off between medical priority and maximum waiting time.
 
-### 12.3 Execution Time Performance
+### 12.3 Execution Time Measurement Methodology
 
-The execution time of FIFO Queue and Priority Queue was measured using three different dataset sizes.
+The measurePerformance() method evaluates the computational performance of FIFO Queue and Priority Queue.
+
+The measurement procedure includes:
+
+- Three dataset sizes: 100, 1,000 and 10,000 patients.
+- Identical patient data for both data structures at each dataset size.
+- Ten repetitions for each dataset size.
+- Insertion of all patients into each data structure.
+- Removal of all patients from each data structure.
+- Execution time measurement using System.nanoTime().
+- Calculation of average execution time in milliseconds.
+
+Dataset generation and queue construction are performed outside the measured time intervals.
+
+The average execution time is calculated using the following formula:
+
+```text
+Average Time (ms) = Total Time (ns) / (10 × 1,000,000)
+```
+
+The execution time measurement evaluates data structure operations rather than simulated patient waiting times.
+
+### 12.4 Execution Time Performance Results
 
 | Number of Patients | FIFO (ms) | Priority Queue (ms) |
 |---:|---:|---:|
@@ -279,9 +334,20 @@ The measured results show that FIFO Queue has a lower execution time than Priori
 
 As the number of patients increases, the measured execution time of both algorithms increases.
 
+These observations are consistent with the theoretical processing complexities:
+
+- FIFO Queue: O(N)
+- Priority Queue: O(N log N)
+
 However, Priority Queue is more suitable for urgency-based hospital patient management because it prioritizes urgent medical cases.
 
-Execution times may vary depending on hardware, JVM conditions and system workload.
+### 12.5 Performance Measurement Limitations
+
+Execution times may vary depending on hardware, JVM conditions, garbage collection and system workload.
+
+The benchmark uses ten repetitions without a separate JVM warm-up phase. Therefore, the measured values should be considered experimental results rather than universal performance guarantees.
+
+The execution time results measure computational efficiency, while the waiting time simulation measures patient scheduling effectiveness.
 
 ## 13. Project Structure
 
@@ -300,8 +366,22 @@ HospitalPatientManagement/
 │   └── algs4.jar
 ├── .gitignore
 ├── Test_Results_final.zip
+├── Final Project Report (PDF)
 └── README.md
 ```
+
+### Project Documentation
+
+The repository includes:
+
+- Complete Java source code
+- Princeton algs4 library
+- README documentation
+- UML class diagram
+- Final project report in PDF format
+- Test archive containing 16 screenshots
+- Waiting time simulation results
+- Execution time performance results
 
 ## 14. Conclusion
 
@@ -311,7 +391,13 @@ The project demonstrates the practical application of data structures, algorithm
 
 The simulation results demonstrate that Priority Queue significantly reduces waiting times for urgent patients compared to FIFO Queue.
 
-The project also evaluates algorithm efficiency through time complexity, space complexity and execution time performance analysis.
+The execution time measurements demonstrate that FIFO Queue is computationally faster for the tested dataset sizes.
+
+Nevertheless, Priority Queue provides a more appropriate scheduling approach when medical urgency is the primary consideration.
+
+The project evaluates algorithm efficiency through time complexity, space complexity, waiting time simulation and execution time performance analysis.
+
+Performance measurements were conducted using 100, 1,000 and 10,000 patients, with ten repetitions for each dataset size.
 
 The final test documentation includes 16 screenshots demonstrating the functionality and performance of the system.
 
