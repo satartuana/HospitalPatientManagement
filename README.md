@@ -216,7 +216,7 @@ The system handles the following situations:
 
 ## 11. Testing and Results
 
-The following 15 test scenarios were performed:
+The following 15 test scenarios were performed and documented using a total of 16 screenshots:
 
 1. Patient registration
 2. Patient priority
@@ -234,7 +234,13 @@ The following 15 test scenarios were performed:
 14. Empty report
 15. End-of-shift report
 
-Test screenshots are available in [Test_Results.zip](Test_Results.zip).
+### Test Documentation
+
+The final test archive contains 16 screenshots documenting application functionality, input validation, simulation results and performance analysis.
+
+Download the complete test documentation:
+
+[Test_Results_final.zip](Test_Results_final.zip)
 
 ## 12. Performance Analysis and Comparison
 
@@ -292,7 +298,8 @@ HospitalPatientManagement/
 │       └── Simulation.java
 ├── Library/
 │   └── algs4.jar
-├── Test_Results.zip
+├── .gitignore
+├── Test_Results_final.zip
 └── README.md
 ```
 
@@ -305,6 +312,8 @@ The project demonstrates the practical application of data structures, algorithm
 The simulation results demonstrate that Priority Queue significantly reduces waiting times for urgent patients compared to FIFO Queue.
 
 The project also evaluates algorithm efficiency through time complexity, space complexity and execution time performance analysis.
+
+The final test documentation includes 16 screenshots demonstrating the functionality and performance of the system.
 
 This system is an educational simulation and is not intended for real clinical use.
 
