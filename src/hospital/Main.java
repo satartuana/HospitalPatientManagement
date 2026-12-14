@@ -96,7 +96,9 @@ public class Main {
 
                 case 8:
                     Simulation.compareAlgorithms();
+                    Simulation.measurePerformance();
                     break;
+
 
                 case 9:
                     PatientSorter.displaySortedPatients();

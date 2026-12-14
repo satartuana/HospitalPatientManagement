@@ -109,5 +109,55 @@ public class Simulation {
                     maximum[i]);
         }
     }
+    public static void measurePerformance() {
+        int[] sizes = {100, 1000, 10000};
+
+        System.out.println("\n=== PERFORMANCE TEST ===");
+        System.out.println("Patients | FIFO (ms) | Priority (ms)");
+
+        for (int size : sizes) {
+            Patient[] patients =
+                    PatientGenerator.generatePatients(size);
+
+            double fifoTime = 0;
+            double priorityTime = 0;
+
+            for (int repeat = 0; repeat < 10; repeat++) {
+                Queue<Patient> fifo = new Queue<>();
+
+                long start = System.nanoTime();
+
+                for (Patient patient : patients) {
+                    fifo.enqueue(patient);
+                }
+
+                while (!fifo.isEmpty()) {
+                    fifo.dequeue();
+                }
+
+                fifoTime += System.nanoTime() - start;
+
+                MinPQ<Patient> priority =
+                        new MinPQ<>(new PatientComparator());
+
+                start = System.nanoTime();
+
+                for (Patient patient : patients) {
+                    priority.insert(patient);
+                }
+
+                while (!priority.isEmpty()) {
+                    priority.delMin();
+                }
+
+                priorityTime += System.nanoTime() - start;
+            }
+
+            System.out.printf("%d | %.4f | %.4f%n",
+                    size,
+                    fifoTime / 10000000.0,
+                    priorityTime / 10000000.0);
+        }
+    }
 }
 
